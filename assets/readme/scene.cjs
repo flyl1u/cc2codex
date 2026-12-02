@@ -1,6 +1,6 @@
 // README banner for cc2codex, built with the Readme-Banner skill:
-//   node <readme-banner>/scripts/build.cjs assets/readme/scene.cjs --out assets/readme/output/hero-v1
-// Left: name and promise. Right: Claude Code and Codex hand a session to each other through one local handoff document.
+//   node <readme-banner>/scripts/build.cjs assets/readme/scene.cjs --out assets/readme/output/hero-v3
+// Left: name and promise. Right: Claude Code, Codex and Antigravity sessions become one local handoff document that the next agent picks up.
 const path = require('node:path');
 
 module.exports = ({ draw: d, sceneDir }) => {
@@ -13,11 +13,17 @@ module.exports = ({ draw: d, sceneDir }) => {
   ];
   const card = { x: 1005, y: 150, w: 250, h: 300 };
 
+  const agents = [
+    { name: 'Claude Code', icon: 'claude-code.svg', fill: '#F6DFD2', cy: 178, rot: -3, seed: 2 },
+    { name: 'Codex', icon: 'codex.svg', fill: '#DFEAFA', cy: 300, rot: 2, seed: 5 },
+    { name: 'Antigravity', icon: 'antigravity.svg', fill: '#E3F1E6', cy: 422, rot: -2, seed: 7 },
+  ];
+  const next = { cx: 1470, cy: 300, size: 140 };
+
   const diagram = d.group({
     art:
-      // the two agents
-      d.tile({ cx: 735, cy: 300, size: 150, fill: '#F6DFD2', rotate: -3, seed: 2, file: icon('claude-code.svg') })
-      + d.tile({ cx: 1525, cy: 300, size: 150, fill: '#DFEAFA', rotate: 3, seed: 5, file: icon('codex.svg') })
+      // the three agents whose sessions can be read
+      agents.map((a) => d.tile({ cx: 700, cy: a.cy, size: 96, fill: a.fill, rotate: a.rot, seed: a.seed, file: icon(a.icon) })).join('')
       // the handoff document in the middle
       + d.box({ x: card.x + 11, y: card.y + 11, w: card.w, h: card.h, fill: '#E7ECDD', rotate: 3, seed: 3 })
       + d.box({ x: card.x, y: card.y, w: card.w, h: card.h, fill: '#FFFDF7', rotate: 1, seed: 4 })
@@ -25,17 +31,15 @@ module.exports = ({ draw: d, sceneDir }) => {
       + `<circle cx="${card.x + 22}" cy="${card.y + 24}" r="4" fill="#D89A83"/><circle cx="${card.x + 36}" cy="${card.y + 24}" r="4" fill="#E4C469"/><circle cx="${card.x + 50}" cy="${card.y + 24}" r="4" fill="#9EB59C"/>`
       + rows.map((r, i) => `<rect x="${card.x + 22}" y="${card.y + 82 + i * 54}" width="24" height="24" rx="7" fill="${r.fill}"/>`).join('')
       + d.path(`M${card.x + 232} ${card.y - 22} l9 -14 M${card.x + 254} ${card.y - 8} l16 -5 M${card.x + 212} ${card.y - 28} l-1 -16`, { color: '#BD9744', width: 2.7 })
-      // top lane, rightwards: Claude Code -> doc -> Codex
-      + d.arrow({ from: [835, 262], to: [982, 262], width: 3.2, head: 15 })
-      + d.arrow({ from: [1296, 262], to: [1425, 262], width: 3.2, head: 15 })
-      // bottom lane, leftwards: Codex -> doc -> Claude Code
-      + d.arrow({ from: [1425, 346], to: [1296, 346], width: 3.2, head: 15 })
-      + d.arrow({ from: [982, 346], to: [835, 346], width: 3.2, head: 15 }),
+      // every agent's session flows into the one document
+      + agents.map((a) => d.arrow({ from: [915, a.cy], to: [990, 300 + (a.cy - 300) * 0.45], width: 3, head: 14 })).join('')
+      // and any agent with skills picks it up
+      + d.arrow({ from: [1290, 300], to: [1385, 300], width: 3.2, head: 15 })
+      + d.tile({ cx: next.cx, cy: next.cy, size: next.size, fill: '#F4E6C4', rotate: 3, seed: 9, kind: 'check' }),
     labels: [
-      { text: 'Claude Code', x: 625, y: 392, w: 220, h: 42, size: 27, letteringStyle: 'upright', align: 'center', rotate: -1.5 },
-      { text: 'Codex', x: 1415, y: 392, w: 220, h: 42, size: 27, letteringStyle: 'upright', align: 'center', rotate: 1.5 },
-      { text: 'cc2codex', x: 840, y: 212, w: 140, h: 38, size: 25, bold: true, letteringStyle: 'upright', align: 'center' },
-      { text: 'codex2cc', x: 1291, y: 358, w: 140, h: 38, size: 25, bold: true, letteringStyle: 'upright', align: 'center' },
+      ...agents.map((a) => ({ text: a.name, x: 758, y: a.cy - 21, w: 140, h: 40, size: 23, letteringStyle: 'upright', rotate: a.rot / 2 })),
+      { text: 'Next agent', x: 1385, y: 380, w: 170, h: 42, size: 27, letteringStyle: 'upright', align: 'center', rotate: 1.5 },
+      { text: 'any agent with skills', x: 1365, y: 420, w: 210, h: 32, size: 19, letteringStyle: 'body', align: 'center', color: '#6E7065' },
       { text: 'HANDOFF.md', x: card.x + 66, y: card.y + 7, w: 170, h: 34, size: 22, letteringStyle: 'body', color: '#6E7065', rotate: 1 },
       ...rows.map((r, i) => ({ text: r.text, x: card.x + 58, y: card.y + 73 + i * 54, w: 185, h: 42, size: 25, letteringStyle: 'body', rotate: 1 })),
       { text: 'Picks up where it stopped', x: 960, y: 478, w: 340, h: 44, size: 27, letteringStyle: 'body', align: 'center' },
@@ -44,8 +48,8 @@ module.exports = ({ draw: d, sceneDir }) => {
 
   return {
     id: 'hero',
-    title: 'cc2codex - hand off a half-finished coding session between Claude Code and Codex',
-    description: 'Claude Code and Codex hand a session to each other: cc2codex turns a Claude Code session into a local HANDOFF.md that Codex reads, and codex2cc does the reverse. The document carries your requests, tasks and plan, changed files, and the last steps.',
+    title: 'cc2codex - hand off a half-finished coding session between AI coding agents',
+    description: 'Sessions from Claude Code, Codex or Antigravity become one local HANDOFF.md carrying your requests, tasks and plan, changed files, and the last steps; the next agent, any agent with skills, reads it and picks up where the work stopped.',
     width: 1680,
     height: 640,
     background: d.paper(),
@@ -61,9 +65,10 @@ module.exports = ({ draw: d, sceneDir }) => {
       ...diagram.labels,
     ],
     sources: [
+      'Antigravity mark: derived from the official favicon at https://antigravity.google/favicon.svg (backdrop removed, opaque gradient), copied from the author fly-island repository (src/assets/brands/marks/antigravity.svg). The mark remains a Google mark.',
       'Claude Code and Codex marks: LobeHub Icons (https://github.com/lobehub/lobe-icons), MIT license, notice in assets/readme/icons/LobeHub-LICENSE.txt. The SVG geometry was taken from the copy embedded in the fly-brief README banner by the same author. Marks remain their respective owners\' marks.',
       'Paper, boxes, document card, arrows, and lettering are original SVG geometry from the Readme-Banner skill helpers; lettering uses bundled Comic Relief and Kalam outlines (SIL OFL).',
-      'Claims (offline, no model calls, both directions, document contents) are taken from this repository\'s implementation in src/.',
+      'Claims (offline, no model calls, three readable sources, document contents) are taken from this repository\'s implementation in src/.',
     ],
   };
 };

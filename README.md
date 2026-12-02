@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme/hero.svg" alt="cc2codex: Claude Code and Codex hand a half-finished session to each other through one local HANDOFF.md that carries your requests, tasks and plan, changed files, and last steps." width="100%">
+  <img src="assets/readme/hero.svg" alt="cc2codex: sessions from Claude Code, Codex or Antigravity become one local HANDOFF.md carrying your requests, tasks and plan, changed files, and last steps, which the next agent picks up." width="100%">
 </p>
 
 # cc2codex
@@ -140,4 +140,4 @@ GitHub Actions 会在 Windows、macOS、Linux 和 Node 18 / 20 / 22 上跑同一
 
 ## License
 
-MIT。README 首图里的 Claude Code 和 Codex 图标来自 [LobeHub Icons](https://github.com/lobehub/lobe-icons)（MIT），商标归各自所有者；手写字形来自 Comic Relief 和 Kalam（SIL OFL）。详见 [assets/readme/SOURCES.md](assets/readme/SOURCES.md)。
+MIT。README 首图里的 Claude Code 和 Codex 图标来自 [LobeHub Icons](https://github.com/lobehub/lobe-icons)（MIT），Antigravity 图标取自其[官网站点图标](https://antigravity.google/favicon.svg)（去掉了底板），商标归各自所有者；手写字形来自 Comic Relief 和 Kalam（SIL OFL）。详见 [assets/readme/SOURCES.md](assets/readme/SOURCES.md)。
