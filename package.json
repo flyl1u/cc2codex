@@ -1,11 +1,13 @@
 {
   "name": "cc2codex",
-  "version": "0.2.0",
-  "description": "Hand off half-finished coding sessions between Claude Code and Codex. 在 Claude Code 和 Codex 之间接力开发。",
+  "version": "0.3.0",
+  "description": "Hand off half-finished coding sessions between AI coding agents (Claude Code, Codex, Antigravity, and any agent that reads skills). 在不同 AI 编程 Agent 之间接力开发。",
   "keywords": [
     "claude-code",
     "codex",
+    "antigravity",
     "ai-agents",
+    "agent-skills",
     "handoff",
     "session",
     "cli"
@@ -17,6 +19,7 @@
   },
   "bugs": "https://github.com/flyl1u/cc2codex/issues",
   "bin": {
+    "handoff": "bin/handoff.js",
     "cc2codex": "bin/cc2codex.js",
     "codex2cc": "bin/codex2cc.js"
   },

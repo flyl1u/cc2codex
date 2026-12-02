@@ -59,17 +59,17 @@ function shortName(name) {
   return m ? `${m[1]}.${m[2]}` : name;
 }
 
-// 来源助手的名字：Claude（Claude Code → Codex）或 Codex（Codex → Claude Code）
+// A：上一位助手的简称（Claude / Codex / Antigravity）；SRC：来源工具名；DST：接手方（不知道时为空）
 let A = 'Claude';
 let SRC = 'Claude Code';
-let DST = 'Codex';
-function setAgent(data) {
+let DST = null;
+function setAgent(data, to) {
   A = data.meta.agent || 'Claude';
-  SRC = A === 'Codex' ? 'Codex' : 'Claude Code';
-  DST = A === 'Codex' ? 'Claude Code' : 'Codex';
+  SRC = data.meta.sourceName || (A === 'Claude' ? 'Claude Code' : A);
+  DST = to || null;
 }
 
-const SILENT_TOOLS = /(update_plan|mark_chapter|ToolSearch)$/;
+const SILENT_TOOLS = /(update_plan|mark_chapter|ToolSearch|update_focus)$/;
 
 // 工具调用的一行描述
 function toolSummary(item, cwd) {
@@ -194,7 +194,7 @@ function readPlan(data) {
 }
 
 function renderHandoff(data, git, opts = {}) {
-  setAgent(data);
+  setAgent(data, opts.to);
   const { meta, turns } = data;
   const cwd = meta.cwd;
   const maxChars = opts.maxChars || 30000;
@@ -202,7 +202,7 @@ function renderHandoff(data, git, opts = {}) {
   const humanTurns = turns.filter((t) => t.user);
 
   const head = [];
-  head.push(`# ${SRC} → ${DST} 交接文档`);
+  head.push(DST ? `# ${SRC} → ${DST} 交接文档` : `# ${SRC} 会话交接文档`);
   head.push(`> 由 cc2codex 工具于 ${fmtTs(new Date().toISOString())} 从本地 ${SRC} 会话记录自动提取，没有经过任何模型二次总结。文中的「${A}」指上一位开发助手，「用户」就是现在和你对话的人。`);
   head.push(`## 给接手者的说明
 1. 这是一个开发到一半被打断的会话（通常是 ${A} 额度用完）。你的任务是**接着做下去**，不是从头再来。
@@ -215,7 +215,7 @@ function renderHandoff(data, git, opts = {}) {
 - 项目目录：\`${cwd || '?'}\`
 - 会话：${meta.title ? `「${meta.title}」 ` : ''}\`${meta.sessionId || path.basename(meta.file, '.jsonl')}\`
 - 时间：${fmtTs(meta.firstTs)} → ${fmtTs(meta.lastTs)}，共 ${humanTurns.length} 轮用户消息
-- Git 分支（会话中）：${meta.gitBranch || '无'}；${SRC} 版本：${meta.version || '?'}`);
+- Git 分支（会话中）：${meta.gitBranch || '无'}；${meta.model ? `模型：${meta.model}` : `${SRC} 版本：${meta.version || '?'}`}`);
 
   const state = ['## 中断状态'];
   if (data.interruption) state.push(`- ${data.interruption}`);

@@ -23,7 +23,8 @@ function makeEnv() {
   fs.mkdirSync(path.join(project, 'src'), { recursive: true });
   const claudeHome = path.join(root, 'claude-home');
   const codexHome = path.join(root, 'codex-home');
-  return { root, project, claudeHome, codexHome };
+  const geminiHome = path.join(root, 'gemini-home');
+  return { root, project, claudeHome, codexHome, geminiHome };
 }
 
 // Claude Code 会话：含回退分支、子代理侧链、压缩边界（logicalParent 指向不存在的记录）、
@@ -116,4 +117,4 @@ function makeCodexThread(env, id = '01aaaaaa-0000-7000-8000-000000000001') {
   return { id, files: [f1, f2, f3], theme };
 }
 
-module.exports = { makeEnv, makeClaudeSession, makeCodexThread, setOld, FAKE_KEY };
+module.exports = { makeEnv, makeClaudeSession, makeCodexThread, setOld, writeJsonl, FAKE_KEY };

@@ -71,12 +71,13 @@ test('状态检测：两个会话都判为中断', () => {
 
 test('渲染：遵守长度预算，标题写明方向', async () => {
   const d = await parseCodexSession(resolveCodexSession({ projectDir: env.project }));
-  const doc = renderHandoff(d, null, { maxChars: 30000 });
+  const doc = renderHandoff(d, null, { maxChars: 30000, to: 'Claude Code' });
   assert.ok(doc.startsWith('# Codex → Claude Code 交接文档'));
   assert.ok(doc.length <= 30000);
   const big = await parseSession(claude.file);
   big.turns[0].user = '很长的需求。'.repeat(20000);
-  const small = renderHandoff(big, null, { maxChars: 8000 });
+  const small = renderHandoff(big, null, { maxChars: 8000, to: 'Codex' });
+  assert.ok(renderHandoff(big, null, {}).startsWith('# Claude Code 会话交接文档'), '不知道接手方时不写箭头');
   assert.ok(small.length <= 8000, `长度 ${small.length}`);
   assert.ok(small.startsWith('# Claude Code → Codex 交接文档'));
 });
